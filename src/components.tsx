@@ -136,6 +136,7 @@ export function End() {
         <ul>
           <li><a href="https://www.instagram.com/arihant09/">Instagram</a></li>
           <li><a href="https://github.com/Ari1009">GitHub</a></li>
+          <li><a href="https://buymeacoffee.com/ari1009">Buy me a coffee</a></li>
           <li><a href="mailto:arihant09pal@gmail.com">Email</a></li>
         </ul>
         <small>Drawn and built by Ari1009</small>
