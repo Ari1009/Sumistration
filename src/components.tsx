@@ -36,7 +36,7 @@ export function Cover() {
         </div>
       </div>
       <p className="jp-title" lang="ja" aria-hidden="true"><span>スミスト</span><span>レーション</span></p>
-      <p className="bubble">I’m an artist who likes to sketch in his free time.</p>
+      <p className="bubble">I’m a programmer who likes to sketch in his free time.</p>
       <span className="sfx scratch" lang="ja" aria-hidden="true">カリカリ</span>
       <div className="plate">
         <h1>Sumistration</h1>
