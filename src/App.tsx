@@ -1,104 +1,56 @@
-import React, { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import Navbar from './components/Navbar'
-import HeroSection from './components/HeroSection'
-import JourneySection from './components/JourneySection'
-import IllustrationSection from './components/IllustrationSection'
-import Gallery from './components/Gallery'
-import Footer from './components/Footer'
+import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
+import { volumes, type VolumeId } from "./art";
+import { Cover, CutIn, End, Shelf, Story, TapSounds } from "./components";
+import { Cat, InkTrail } from "./ink";
+import { Volume } from "./volume";
 
-type Section = 'home' | 'about' | 'illustration'
-type Category = 'phone' | 'laptop' | 'profile'
+const fromAddress = () => volumes.find((v) => `#${v.id}` === location.hash)?.id ?? null;
 
-function App() {
-  const [activeSection, setActiveSection] = useState<Section>('home')
-  const [selectedCategory, setSelectedCategory] = useState<Category | null>(null)
+export default function App() {
+  // Each volume has its own address (#phone), so the phone's back button works.
+  const [volume, setVolume] = useState<VolumeId | null>(fromAddress);
 
-  // Smooth scroll to section
-  const handleNavigate = (section: Section) => {
-    setActiveSection(section)
-    setSelectedCategory(null)
-    
-    const element = document.getElementById(section)
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' })
-    }
-  }
-
-  // Handle category selection
-  const handleCategorySelect = (category: Category) => {
-    setSelectedCategory(category)
-  }
-
-  // Handle back from gallery
-  const handleBackFromGallery = () => {
-    setSelectedCategory(null)
-    setActiveSection('illustration')
-  }
-
-  // Update active section on scroll
   useEffect(() => {
-    const handleScroll = () => {
-      if (selectedCategory) return // Don't update when in gallery view
+    let current = fromAddress();
+    const change = () => {
+      const next = fromAddress();
+      if (next === current) return;
+      current = next;
+      // The page is slashed away where the browser can do it, and simply changes where it can't.
+      const page = document as Document & { startViewTransition?: (update: () => void) => unknown };
+      if (page.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) page.startViewTransition(() => flushSync(() => setVolume(next)));
+      else setVolume(next);
+    };
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, []);
 
-      const sections = ['home', 'about', 'illustration']
-      const scrollPosition = window.scrollY + 200
-
-      for (const section of sections) {
-        const element = document.getElementById(section)
-        if (element) {
-          const { offsetTop, offsetHeight } = element
-          if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
-            setActiveSection(section as Section)
-            break
-          }
-        }
-      }
-    }
-
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [selectedCategory])
+  useEffect(() => {
+    document.title = volume ? `${volumes.find((v) => v.id === volume)!.title} · Sumistration` : "Sumistration · Manga art portfolio";
+    if (!volume && location.hash) document.querySelector(location.hash)?.scrollIntoView({ behavior: "instant" });
+  }, [volume]);
 
   return (
-    <div className="min-h-screen bg-manga-beige overflow-x-hidden"> {/* ADDED: overflow-x-hidden */}
-      {/* Navigation */}
-      <Navbar activeSection={activeSection} onNavigate={handleNavigate} />
-
-      {/* Main Content */}
-      <AnimatePresence mode="wait">
-        {selectedCategory ? (
-          <motion.div
-            key="gallery"
-            initial={{ opacity: 0, x: 100 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -100 }}
-            transition={{ duration: 0.5 }}
-            className="overflow-x-hidden" // ADDED: Prevent gallery overflow
-          >
-            <Gallery 
-              category={selectedCategory} 
-              onBack={handleBackFromGallery}
-            />
-          </motion.div>
-        ) : (
-          <motion.div
-            key="main"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
-            className="overflow-x-hidden" // ADDED: Prevent content overflow
-          >
-            <HeroSection />
-            <JourneySection />
-            <IllustrationSection onCategorySelect={handleCategorySelect} />
-            <Footer />
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  )
+    <>
+      {volume ? <Volume id={volume} /> : <Home />}
+      <Cat />
+      <TapSounds />
+      <InkTrail />
+    </>
+  );
 }
 
-export default App
+function Home() {
+  return (
+    <>
+      <Cover />
+      <main>
+        <Story />
+        <CutIn />
+        <Shelf />
+      </main>
+      <End />
+    </>
+  );
+}
