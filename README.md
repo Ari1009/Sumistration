@@ -1,27 +1,31 @@
-# 🎨 Sumistration - My Manga Illustration Portfolio
+# Sumistration
 
-Welcome to **Sumistration** — a pastel-manga inspired personal art gallery and download platform built with ❤️, ☕, and lots of chibi energy.
+My manga art portfolio, made to read like a printed manga: ink, screentone, slanted panels and three volumes of art to browse and download as wallpapers.
 
----
+Live at https://sumistration.vercel.app
 
-## 🌸 What is Sumistration?
+## Add a picture
 
-Sumistration is my personal illustration website — showcasing my artwork with manga-inspired panels, soft pastel colors, animated transitions, and direct downloads with optional cropping.
+1. Put the file in `art/phone`, `art/laptop` or `art/profile` (PNG, JPG or WebP).
+2. Name it the way it should appear: `moon-girl.png` shows as "Moon girl".
+3. Push to `main`. Vercel makes the small fast copies and publishes the site.
 
-Built using:
+Pictures appear in file-name order. A number at the start sets the place and isn't shown: `01-mirage.png` comes first and becomes the volume's cover.
 
-- **React + Vite + TypeScript**
-- **Framer Motion** for silky-smooth animations
-- **Supabase** for database & storage
-- **TailwindCSS** for styling (with custom manga-panel magic 🎯)
-- Hosted on **Vercel**
+You can also do this on GitHub without any tools: open the folder, choose **Add file**, then **Upload files**.
 
----
+## How it works
 
-## 🚀 Quick Start
+There is no database and no server. `scripts/art.mjs` runs before every build, saves each picture in up to three WebP sizes plus a clean full-size file (without hidden camera details), and writes the list the site reads.
+
+- React, TypeScript and Vite
+- Plain CSS for the design and the motion
+- sharp for the pictures
+- react-easy-crop, loaded only when a picture is opened
+
+## Run it
 
 ```bash
-git clone https://github.com/your-username/sumistration.git
-cd sumistration
 npm install
+npm run dev
 ```
