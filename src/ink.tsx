@@ -4,8 +4,8 @@ import catPeek from "./img/cat-peek.webp";
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * A stroke of ink that follows the mouse, or the finger while swiping, and dries up behind it.
- * Nothing runs while the pointer is still.
+ * A stroke of ink that follows the mouse and dries up behind it. Nothing runs while the pointer is still.
+ * Not for fingers: repainting the whole screen during a swipe makes phones stutter.
  */
 export function InkTrail() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -13,10 +13,10 @@ export function InkTrail() {
   useEffect(() => {
     const canvas = ref.current!;
     const ctx = canvas.getContext("2d");
-    if (!ctx || calm()) return;
+    if (!ctx || calm() || !matchMedia("(any-hover: hover)").matches) return;
     let points: { x: number; y: number; t: number; w: number; start: boolean }[] = [];
     let frame = 0;
-    let life = 380;
+    const life = 380;
 
     const size = () => {
       const dpr = Math.min(devicePixelRatio || 1, 1.5);
@@ -47,34 +47,25 @@ export function InkTrail() {
       frame = points.length ? requestAnimationFrame(draw) : 0;
     };
 
-    const add = (x: number, y: number, start: boolean, thick: number) => {
+    const add = (x: number, y: number) => {
       const last = points[points.length - 1];
-      const speed = last && !start ? Math.hypot(x - last.x, y - last.y) : 0;
-      if (last && !start && speed < 2) return;
-      points.push({ x, y, t: performance.now(), w: Math.max(3.5, thick - speed / 14), start: start || !last });
+      const speed = last ? Math.hypot(x - last.x, y - last.y) : 0;
+      if (last && speed < 2) return;
+      points.push({ x, y, t: performance.now(), w: Math.max(3.5, 11 - speed / 14), start: !last });
       if (!frame) frame = requestAnimationFrame(draw);
     };
 
     const mouse = (e: PointerEvent) => {
-      if (e.pointerType === "mouse") { life = 380; add(e.clientX, e.clientY, false, 11); }
-    };
-    const touch = (e: TouchEvent) => {
-      life = 750; // a phone reports a swipe less often, so its ink stays a little longer
-      const t = e.touches[0];
-      if (t) add(t.clientX, t.clientY, e.type === "touchstart", 16);
+      if (e.pointerType === "mouse") add(e.clientX, e.clientY);
     };
 
     size();
     addEventListener("resize", size);
     addEventListener("pointermove", mouse, { passive: true });
-    addEventListener("touchstart", touch, { passive: true });
-    addEventListener("touchmove", touch, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
       removeEventListener("resize", size);
       removeEventListener("pointermove", mouse);
-      removeEventListener("touchstart", touch);
-      removeEventListener("touchmove", touch);
     };
   }, []);
 
