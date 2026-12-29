@@ -100,7 +100,7 @@ button { font: inherit; color: inherit; }
 /* Faint doodles cut from the artist's own drawings */
 .story, .shelf, .volume { background-image: url(./img/doodles.webp); background-size: clamp(520px, 62vw, 900px); }
 
-/* A pen nib for the mouse, a trail of ink for mouse and finger, and a cat for phones */
+/* A pen nib and a trail of ink for the mouse, and a cat for phones */
 html { cursor: url(/pen.png) 1 1, auto; cursor: image-set(url(/pen.png) 1x, url(/pen@2x.png) 2x) 1 1, auto; }
 a, button, summary, label { cursor: url(/pen-red.png) 1 1, pointer; cursor: image-set(url(/pen-red.png) 1x, url(/pen-red@2x.png) 2x) 1 1, pointer; }
 .ink-trail { position: fixed; inset: 0; z-index: 30; width: 100%; height: 100%; pointer-events: none; }
@@ -287,7 +287,37 @@ a, button, summary, label { cursor: url(/pen-red.png) 1 1, pointer; cursor: imag
   @keyframes slash-out { from { clip-path: polygon(0 0, 135% 0, 100% 100%, 0 100%); } to { clip-path: polygon(0 0, 0 0, -35% 100%, 0 100%); } }
   @keyframes slash-in { from { clip-path: polygon(135% 0, 135% 0, 100% 100%, 100% 100%); } to { clip-path: polygon(0 0, 135% 0, 100% 100%, -35% 100%); } }
 
-  /* Moves tied to scrolling, run by the browser itself with no script. Where that isn't supported everything is simply in place. */
+  /* Loops: the sound effects tremble and the cover is hit again every few seconds, only while on screen */
+  @keyframes tremble { 25% { transform: translate(2px, -3px) rotate(1.5deg); } 50% { transform: translate(-3px, 1px) rotate(-1deg); } 75% { transform: translate(1px, 3px) rotate(1deg); } }
+  @keyframes again { 0%, 7%, to { transform: none; } 1% { transform: translate(8px, -6px); } 2.5% { transform: translate(-7px, 5px); } 4% { transform: translate(5px, 4px); } 5.5% { transform: translate(-3px, -2px); } }
+  @keyframes blink { 0%, 4%, 8%, to { opacity: 1; } 2%, 6% { opacity: 0; } }
+  @keyframes blink-b { 0%, 4%, 8%, to { opacity: 0; } 2%, 6% { opacity: 1; } }
+  .cover.on .cuts { animation: hit 0.3s linear 0.48s, again 5s linear 4s infinite; }
+  .cover.on .focus { animation: frames 0.18s steps(1) 10, blink 5s steps(1) 4s infinite; }
+  .cover.on .focus + .focus { animation-name: frames-b, blink-b; }
+  .cover.on .scratch { animation: scribble 0.4s steps(2, jump-none) 1.2s infinite; }
+  .skills li.on .sfx, .blank.on .sfx { animation: scribble 0.4s steps(2, jump-none) infinite; }
+  .cutin.on .gogo { animation: tremble 0.32s steps(1) infinite; }
+
+  /* Phones and tablets: each thing slams in once and shakes. Tying it to the scroll makes them stutter. */
+  @media (hover: none), (max-width: 720px) {
+    @keyframes slam {
+      from { opacity: 0; transform: translate(var(--from, -48px), 26px) rotate(var(--tilt, 0deg)); }
+      45% { opacity: 1; transform: none; }
+      56% { transform: translate(7px, -5px); } 67% { transform: translate(-6px, 4px); } 78% { transform: translate(4px, 3px); } 89% { transform: translate(-2px, -2px); }
+    }
+    @keyframes thud { from { opacity: 0; transform: scale(1.5) rotate(-4deg); } 50% { opacity: 1; transform: scale(0.97); } 65% { transform: translate(4px, -3px); } 80% { transform: translate(-3px, 2px); } }
+    .story, .shelf { overflow-x: clip; }
+    :is(.chapter, .panel, .skills li, .strip, .books li, .plates li, .tbc):not(.seen) { opacity: 0; }
+    .seen:is(.panel, .skills li, .strip, .books li, .plates li) { animation: slam 0.55s ease-out backwards; }
+    .seen:is(.chapter, .tbc) { animation: thud 0.42s ease-out backwards; }
+    .p2, .strip:nth-child(2), .skills li:nth-child(even), .books li:nth-child(even), .plates li:nth-child(even) { --from: 48px; }
+    .strip { --from: -100%; } .strip:nth-child(2) { --from: 100%; }
+    .books li, .plates li { --tilt: -3deg; } :is(.books, .plates) li:nth-child(even) { --tilt: 3deg; }
+  }
+
+  /* Computers: moves tied to scrolling, run by the browser itself with no script. Where that isn't supported everything is simply in place. */
+  @media (hover: hover) and (min-width: 721px) {
   @supports (animation-timeline: view()) {
     @keyframes slide-l { from { translate: -14% 0; } }
     @keyframes slide-r { from { translate: 14% 0; } }
@@ -318,6 +348,7 @@ a, button, summary, label { cursor: url(/pen-red.png) 1 1, pointer; cursor: imag
     .strip img { animation: eyes-l linear both; animation-timeline: view(); }
     .strip:nth-child(2) img { animation-name: eyes-r; }
     .gogo { animation: rumble linear both; animation-timeline: view(); }
+    .cutin.on .gogo { animation: rumble linear both, tremble 0.32s steps(1) infinite; animation-timeline: view(), auto; }
     .books li { --tilt: -7deg; animation: land linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
     .books li:nth-child(2) { --tilt: 5deg; animation-range: entry 8% entry 80%; }
     .books li:nth-child(3) { --tilt: 9deg; animation-range: entry 16% entry 90%; }
@@ -327,6 +358,7 @@ a, button, summary, label { cursor: url(/pen-red.png) 1 1, pointer; cursor: imag
     .plates button { position: relative; }
     .plates button::after { content: ""; position: absolute; inset: 0; background: radial-gradient(var(--ink) 30%, #fff 33%) 0 0 / 9px 9px; animation: develop linear both; animation-timeline: view(); animation-range: entry 10% entry 75%; }
     .tbc { animation: ink-down linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+  }
   }
   @media (hover: hover) {
     .plates button { position: relative; }

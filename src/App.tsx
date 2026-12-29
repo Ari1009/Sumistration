@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { volumes, type VolumeId } from "./art";
 import { Cover, CutIn, End, Shelf, Story, TapSounds } from "./components";
 import { Cat, InkTrail } from "./ink";
+import { useSeen } from "./seen";
 import { Volume } from "./volume";
 
 const fromAddress = () => volumes.find((v) => `#${v.id}` === location.hash)?.id ?? null;
@@ -30,6 +31,8 @@ export default function App() {
     document.title = volume ? `${volumes.find((v) => v.id === volume)!.title} · Sumistration` : "Sumistration · Manga art portfolio";
     if (!volume && location.hash) document.querySelector(location.hash)?.scrollIntoView({ behavior: "instant" });
   }, [volume]);
+
+  useSeen(volume);
 
   return (
     <>
